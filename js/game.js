@@ -1029,6 +1029,85 @@
     else if (code === 'KeyA' || code === 'ArrowLeft') state.input.left = false;
     else if (code === 'KeyD' || code === 'ArrowRight') state.input.right = false;
   });
+  
+  // MOBILE TOUCH CONTROLS
+  (function () {
+    var controls = [
+      { name: 'left', label: '◀', side: 'left' },
+      { name: 'right', label: '▶', side: 'left' },
+      { name: 'brake', label: 'BRAKE', side: 'right' },
+      { name: 'throttle', label: 'GAS', side: 'right' }
+    ];
+
+    var style = document.createElement('style');
+    style.textContent = `
+      .apex-touch {
+        position: fixed;
+        bottom: max(28px, env(safe-area-inset-bottom));
+        z-index: 10000;
+        display: flex;
+        gap: 12px;
+        pointer-events: none;
+      }
+      .apex-touch.left { left: 20px; }
+      .apex-touch.right { right: 20px; }
+      .apex-touch button {
+        width: 70px;
+        height: 70px;
+        border: 2px solid rgba(255,255,255,.65);
+        border-radius: 18px;
+        background: rgba(10,15,24,.58);
+        color: white;
+        font-size: 17px;
+        font-weight: bold;
+        pointer-events: auto;
+        touch-action: none;
+      }
+      .apex-touch button:active {
+        background: rgba(225,6,0,.8);
+      }
+    `;
+    document.head.appendChild(style);
+
+    var groups = {};
+
+    ['left', 'right'].forEach(function (side) {
+      var group = document.createElement('div');
+      group.className = 'apex-touch ' + side;
+      document.body.appendChild(group);
+      groups[side] = group;
+    });
+
+    controls.forEach(function (item) {
+      var button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = item.label;
+      button.setAttribute('aria-label', item.name);
+
+      function press(e) {
+        e.preventDefault();
+        state.input[item.name] = true;
+        if (item.name === 'throttle' || item.name === 'brake') {
+          if (audio && audio.resume) audio.resume();
+        }
+        try { button.setPointerCapture(e.pointerId); } catch (_) {}
+      }
+
+      function release(e) {
+        e.preventDefault();
+        state.input[item.name] = false;
+      }
+
+      button.addEventListener('pointerdown', press);
+      button.addEventListener('pointerup', release);
+      button.addEventListener('pointercancel', release);
+      button.addEventListener('lostpointercapture', function () {
+        state.input[item.name] = false;
+      });
+
+      groups[item.side].appendChild(button);
+    });
+  })();
   window.addEventListener('resize', function () { syncViewport(true); });
   window.addEventListener('orientationchange', function () {
     setTimeout(function () { syncViewport(true); }, 120);
