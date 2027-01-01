@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Apex Formula</title>
+  <meta name="theme-color" content="#11151d" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Apex Formula" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="icons/apex-192.png" />
+  <link rel="icon" href="data:," />
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    html, body {
+      width: 100%;
+      height: 100%;
+      position: fixed;
+      inset: 0;
+      overflow: hidden;
+      background-color: #6aa4d9;
+      touch-action: none;
+    }
+    #game-canvas {
+      display: block;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      outline: none;
+    }
+    #error-banner {
+      display: none;
+      position: fixed;
+      top: 12px;
+      right: 12px;
+      max-width: 380px;
+      padding: 10px 14px;
+      background: rgba(15, 18, 26, 0.90);
+      border: 1px solid #e10600;
+      border-radius: 8px;
+      color: #ffffff;
+      font-family: monospace;
+      font-size: 11px;
+      line-height: 1.4;
+      z-index: 9999;
+      white-space: pre-wrap;
+      pointer-events: none;
+    }
+    #model-loader {
+      display: none;
+      position: fixed;
+      top: 14px;
+      right: 16px;
+      min-width: 196px;
+      padding: 8px 12px;
+      background: rgba(14, 17, 24, 0.86);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 8px;
+      color: #f0f3f7;
+      font-family: sans-serif;
+      font-size: 11px;
+      letter-spacing: 0.6px;
+      z-index: 9000;
+      pointer-events: none;
+    }
+    #model-loader-track {
+      width: 100%;
+      height: 4px;
+      margin-top: 6px;
+      background: rgba(255, 255, 255, 0.14);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+    #model-loader-bar {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, #e10600, #ffd000);
+      transition: width 120ms ease-out;
+    }
+  </style>
+  <script>
+    window.__apexErrors = [];
+    window.__reportApexError = function (msg) {
+      var text = String(msg || 'Unknown error');
+      window.__apexErrors.push(text);
+      console.error('[ApexFormula]', text);
+      try {
+        var el = document.getElementById('error-banner');
+        if (el) {
+          el.style.display = 'block';
+          el.textContent = text;
+        }
+      } catch (_) {}
+      try {
+        if (window.AndroidBridge && window.AndroidBridge.onError) {
+          window.AndroidBridge.onError(text);
+        }
+      } catch (_) {}
+    };
+    window.addEventListener('error', function (ev) {
+      window.__reportApexError(
+        (ev.message || 'Script error') +
+        (ev.filename ? ' (' + ev.filename.split('/').pop() + ':' + ev.lineno + ')' : '')
+      );
+    });
+    window.addEventListener('unhandledrejection', function (ev) {
+      window.__reportApexError('Promise error: ' + (ev.reason ? (ev.reason.message || ev.reason) : 'unknown'));
+    });
+  </script>
+</head>
+<body>
+  <canvas id="game-canvas" tabindex="0"></canvas>
+  <div id="error-banner"></div>
+  <div id="model-loader">
+    <div id="model-loader-text">LOADING RB22... 0%</div>
+    <div id="model-loader-track"><div id="model-loader-bar"></div></div>
+  </div>
+
+  <script src="vendor/three.min.js" onerror="window.__reportApexError('Missing vendor/three.min.js')"></script>
+  <script src="vendor/GLTFLoader.js" onerror="window.__reportApexError('Missing vendor/GLTFLoader.js')"></script>
+  <script src="js/textures.js" onerror="window.__reportApexError('Missing js/textures.js')"></script>
+  <script src="js/audio.js" onerror="window.__reportApexError('Missing js/audio.js')"></script>
+  <script src="js/car.js" onerror="window.__reportApexError('Missing js/car.js')"></script>
+  <script src="js/glbcar.js" onerror="window.__reportApexError('Missing js/glbcar.js')"></script>
+  <script src="js/environment.js" onerror="window.__reportApexError('Missing js/environment.js')"></script>
+  <script src="js/circuit.js" onerror="window.__reportApexError('Missing js/circuit.js')"></script>
+  <script src="js/particles.js" onerror="window.__reportApexError('Missing js/particles.js')"></script>
+  <script src="js/postfx.js" onerror="window.__reportApexError('Missing js/postfx.js')"></script>
+  <script src="js/physics.js" onerror="window.__reportApexError('Missing js/physics.js')"></script>
+  <script src="js/camera.js" onerror="window.__reportApexError('Missing js/camera.js')"></script>
+  <script src="js/game.js" onerror="window.__reportApexError('Missing js/game.js')"></script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('./sw.js').catch(function (err) {
+          console.warn('[ApexFormula] Offline cache unavailable:', err);
+        });
+      });
+    }
+  </script>
+</body>
+</html>
